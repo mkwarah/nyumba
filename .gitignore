@@ -1,0 +1,26 @@
+# Never commit these — they are per-installation, not part of the app.
+
+# Signs session cookies; leaking it lets anyone forge a login.
+.secret_key
+
+# Local database, including landlord password hashes.
+nyumba.db
+
+# Landlords' photos. Regenerate the sample ones with `python seed.py`.
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

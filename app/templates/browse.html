@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "_card.html" import listing_card %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <h1>Rent straight from the landlord.</h1>
+    <p class="hero-sub">
+      Houses across Malawi, posted by the people who own them. You get their
+      WhatsApp number — no agent, no viewing fee, no commission.
+    </p>
+
+    <form class="search" action="/" method="get">
+      <div class="search-row">
+        <input type="search" name="q" value="{{ filters.q }}"
+               placeholder="Area 47, Namiwawa, self-contained…" aria-label="Search houses">
+        <select name="district" aria-label="District">
+          <option value="">All districts &amp; cities</option>
+          {% for region, districts in REGIONS.items() %}
+            <optgroup label="{{ region }} Region">
+              {% for d in districts %}
+                <option value="{{ d }}" {% if filters.district == d %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+
+      <details class="filters" {% if active_filters %}open{% endif %}>
+        <summary>More filters</summary>
+        <div class="filter-grid">
+          <label>Property type
+            <select name="property_type">
+              <option value="">Any</option>
+              {% for t in PROPERTY_TYPES %}
+                <option value="{{ t }}" {% if filters.property_type == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Bedrooms (min)
+            <select name="bedrooms">
+              <option value="">Any</option>
+              {% for n in range(1, 6) %}
+                <option value="{{ n }}" {% if filters.bedrooms == n|string %}selected{% endif %}>{{ n }}+</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Min price (MK)
+            <input type="number" name="min_price" min="0" step="10000" value="{{ filters.min_price }}" inputmode="numeric">
+          </label>
+          <label>Max price (MK)
+            <input type="number" name="max_price" min="0" step="10000" value="{{ filters.max_price }}" inputmode="numeric">
+          </label>
+          <label>Sort by
+            <select name="sort">
+              <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+              <option value="price_low" {% if filters.sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+              <option value="price_high" {% if filters.sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary" type="submit">Apply filters</button>
+          <a class="btn btn-ghost" href="/">Clear all</a>
+        </div>
+      </details>
+    </form>
+
+    <div class="quick-cities">
+      {% for city in MAIN_CITIES %}
+        <a class="pill {% if filters.district == city %}pill-on{% endif %}" href="/?district={{ city }}">{{ city }}</a>
+      {% endfor %}
+      {% if filters.district %}<a class="pill pill-clear" href="/">Clear</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap results">
+  <div class="results-head">
+    <h2>{{ total }} house{{ '' if total == 1 else 's' }} available</h2>
+    {% if filters.district %}<p class="results-sub">in {{ filters.district }}</p>{% endif %}
+  </div>
+
+  {% if listings %}
+    <div class="grid">
+      {% for listing in listings %}{{ listing_card(listing) }}{% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+      <nav class="pager">
+        {% if page > 1 %}
+          <a class="btn btn-ghost" href="/?{{ querystring }}&page={{ page - 1 }}">&larr; Previous</a>
+        {% endif %}
+        <span class="pager-count">Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}
+          <a class="btn btn-ghost" href="/?{{ querystring }}&page={{ page + 1 }}">Next &rarr;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <p><strong>Nothing matches that search yet.</strong></p>
+      <p>Try a wider price range or a different district.</p>
+      <a class="btn btn-ghost" href="/">Show all houses</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Search your area.</strong> Filter by district, price and number of bedrooms.</div></li>
+      <li><span class="step-n">2</span><div><strong>Tap WhatsApp or Call.</strong> The landlord's own number, with your message ready to send.</div></li>
+      <li><span class="step-n">3</span><div><strong>View before you pay.</strong> Agree terms face to face. Nyumba Direct never handles your money.</div></li>
+    </ol>
+    <p class="how-cta">
+      Own a house you want to rent out?
+      <a href="/register">Post it free &rarr;</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ listing.title }} — {{ listing.location_display }} | Nyumba Direct{% endblock %}
+
+{% block content %}
+<div class="wrap detail">
+  <a class="back" href="/">&larr; All houses</a>
+
+  {% if listing.photos %}
+    <div class="gallery">
+      {% for photo in listing.photos %}
+        <img src="{{ photo.url }}" alt="{{ listing.title }} — photo {{ loop.index }}"
+             loading="{{ 'eager' if loop.first else 'lazy' }}">
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="gallery gallery-empty"><span>No photos posted yet</span></div>
+  {% endif %}
+
+  <div class="detail-grid">
+    <article class="detail-main">
+      {% if not listing.is_available %}
+        <p class="banner banner-warn">This house has been marked <strong>taken</strong> by the landlord.</p>
+      {% endif %}
+
+      <p class="detail-price">{{ listing.price_display }} <span>{{ listing.price_period }}</span></p>
+      <h1>{{ listing.title }}</h1>
+      <p class="detail-location">{{ listing.location_display }} &middot; {{ listing.property_type }}</p>
+
+      <ul class="facts">
+        <li><strong>{{ listing.bedrooms }}</strong> bedroom{{ '' if listing.bedrooms == 1 else 's' }}</li>
+        <li><strong>{{ listing.bathrooms }}</strong> bathroom{{ '' if listing.bathrooms == 1 else 's' }}</li>
+        <li><strong>{{ listing.deposit_months }}</strong> month deposit</li>
+      </ul>
+
+      {% if listing.description %}
+        <h2>About this place</h2>
+        <p class="description">{{ listing.description }}</p>
+      {% endif %}
+
+      {% if listing.amenity_list %}
+        <h2>What's included</h2>
+        <ul class="amenities">
+          {% for a in listing.amenity_list %}<li>{{ a }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      <p class="disclaimer">
+        Listed by the landlord on {{ listing.created_at.strftime('%d %B %Y') }}.
+        Nyumba Direct has not inspected this property —
+        <a href="/safety">read the safety checklist</a> before you pay anyone.
+      </p>
+    </article>
+
+    <aside class="contact-card">
+      <p class="contact-eyebrow">Talk to the landlord directly</p>
+      <p class="contact-name">{{ listing.owner.name }}</p>
+      <p class="contact-phone">{{ display_phone(listing.owner.phone) }}</p>
+
+      <a class="btn btn-whatsapp" href="/listing/{{ listing.id }}/contact?via=whatsapp"
+         target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+          <path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-3.2-.8a11.4 11.4 0 0 1-4.7-4.2c-.9-1.3-.9-2.4-.6-3 .2-.4.6-.9 1-1 .2 0 .4 0 .6.1.2 0 .4-.1.6.4l.8 1.9c.1.2 0 .4-.1.6l-.4.5c-.1.2-.3.3-.1.6.6 1 1.2 1.6 2.3 2.2.3.2.5.1.6 0l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2Z"/>
+        </svg>
+        WhatsApp the landlord
+      </a>
+      <a class="btn btn-call" href="/listing/{{ listing.id }}/contact?via=call">Call {{ display_phone(listing.owner.phone) }}</a>
+      <a class="btn btn-ghost" href="/listing/{{ listing.id }}/contact?via=sms">Send an SMS</a>
+
+      <p class="contact-note">
+        Your message opens with the house details already filled in.
+        Nyumba Direct takes no fee from either side.
+      </p>
+
+      {% if user and user.id == listing.owner_id %}
+        <div class="owner-tools">
+          <p class="owner-eyebrow">This is your listing</p>
+          <p class="owner-stats">{{ listing.views }} views &middot; {{ listing.contacts }} contacts</p>
+          <a class="btn btn-sm btn-ghost" href="/dashboard/{{ listing.id }}/edit">Edit listing</a>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+<div class="sticky-contact">
+  <div>
+    <strong>{{ listing.price_display }}</strong>
+    <span>{{ listing.price_period }}</span>
+  </div>
+  <a class="btn btn-whatsapp btn-sm" href="/listing/{{ listing.id }}/contact?via=whatsapp"
+     target="_blank" rel="noopener">WhatsApp</a>
+  <a class="btn btn-call btn-sm" href="/listing/{{ listing.id }}/contact?via=call">Call</a>
+</div>
+{% endblock %}

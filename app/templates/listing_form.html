@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit listing' if listing else 'Post a house' }} — Nyumba Direct{% endblock %}
+
+{% block content %}
+<div class="wrap narrow">
+  <h1>{{ 'Edit your listing' if listing else 'Post a house' }}</h1>
+  <p class="lede">
+    Tenants will contact you on WhatsApp at
+    <strong>{{ display_phone(user.whatsapp) }}</strong>. Be honest about the price —
+    it is the first thing people filter on.
+  </p>
+
+  <form method="post" enctype="multipart/form-data" class="stack"
+        action="{{ '/dashboard/%d/edit' % listing.id if listing else '/dashboard/new' }}">
+
+    <label class="field">
+      <span>Title</span>
+      <input name="title" value="{{ values.title }}" maxlength="160" required
+             placeholder="3 bedroom house in Area 47, Lilongwe">
+      {% if errors.title %}<em class="err">{{ errors.title }}</em>{% endif %}
+    </label>
+
+    <div class="row">
+      <label class="field">
+        <span>Property type</span>
+        <select name="property_type">
+          {% for t in PROPERTY_TYPES %}
+            <option value="{{ t }}" {% if values.property_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.property_type %}<em class="err">{{ errors.property_type }}</em>{% endif %}
+      </label>
+      <label class="field">
+        <span>District or city</span>
+        <select name="district">
+          {% for region, districts in REGIONS.items() %}
+            <optgroup label="{{ region }} Region">
+              {% for d in districts %}
+                <option value="{{ d }}" {% if values.district == d %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+        {% if errors.district %}<em class="err">{{ errors.district }}</em>{% endif %}
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Area or township <em>(optional but very useful)</em></span>
+      <input name="area" value="{{ values.area }}" maxlength="120"
+             placeholder="Area 47 Sector 3 / Namiwawa / Katoto">
+    </label>
+
+    <div class="row">
+      <label class="field">
+        <span>Price (MK)</span>
+        <input name="price_mwk" value="{{ values.price_mwk }}" inputmode="numeric"
+               placeholder="250000" required>
+        {% if errors.price_mwk %}<em class="err">{{ errors.price_mwk }}</em>{% endif %}
+      </label>
+      <label class="field">
+        <span>Charged</span>
+        <select name="price_period">
+          {% for p in PRICE_PERIODS %}
+            <option value="{{ p }}" {% if values.price_period == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.price_period %}<em class="err">{{ errors.price_period }}</em>{% endif %}
+      </label>
+    </div>
+
+    <div class="row row-3">
+      <label class="field">
+        <span>Bedrooms</span>
+        <input name="bedrooms" type="number" min="0" max="20" value="{{ values.bedrooms }}">
+        {% if errors.bedrooms %}<em class="err">{{ errors.bedrooms }}</em>{% endif %}
+      </label>
+      <label class="field">
+        <span>Bathrooms</span>
+        <input name="bathrooms" type="number" min="0" max="20" value="{{ values.bathrooms }}">
+        {% if errors.bathrooms %}<em class="err">{{ errors.bathrooms }}</em>{% endif %}
+      </label>
+      <label class="field">
+        <span>Deposit (months)</span>
+        <input name="deposit_months" type="number" min="0" max="24" value="{{ values.deposit_months }}">
+        {% if errors.deposit_months %}<em class="err">{{ errors.deposit_months }}</em>{% endif %}
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Description</span>
+      <textarea name="description" rows="6"
+                placeholder="Describe the house, the neighbourhood, water and power situation, and when it is available.">{{ values.description }}</textarea>
+    </label>
+
+    <fieldset class="field">
+      <legend>What's included</legend>
+      <div class="checks">
+        {% for a in AMENITIES %}
+          <label class="check">
+            <input type="checkbox" name="amenities" value="{{ a }}"
+                   {% if a in values.amenities %}checked{% endif %}>
+            <span>{{ a }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    {% if listing and listing.photos %}
+      <div class="field">
+        <span class="field-label">Current photos</span>
+        <div class="photo-strip">
+          {% for photo in listing.photos %}
+            <div class="photo-thumb">
+              <img src="{{ photo.thumb_url }}" alt="Photo {{ loop.index }}">
+              <button form="delete-photo-{{ photo.id }}" class="photo-del" type="submit"
+                      aria-label="Remove photo {{ loop.index }}">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <label class="field">
+      <span>Add photos <em>(up to 6, they are compressed automatically)</em></span>
+      <input type="file" name="photos" accept="image/*" multiple>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">
+        {{ 'Save changes' if listing else 'Publish house' }}
+      </button>
+      <a class="btn btn-ghost" href="{{ '/listing/%d' % listing.id if listing else '/dashboard' }}">Cancel</a>
+    </div>
+  </form>
+
+  {% if listing %}
+    {% for photo in listing.photos %}
+      <form id="delete-photo-{{ photo.id }}" method="post"
+            action="/dashboard/photo/{{ photo.id }}/delete" class="hidden-form"></form>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% macro listing_card(listing) %}
+<a class="card" href="/listing/{{ listing.id }}">
+  <div class="card-media">
+    {% if listing.cover %}
+      <img src="{{ listing.cover.thumb_url }}" alt="{{ listing.title }}" loading="lazy" width="640" height="480">
+    {% else %}
+      <div class="card-media-empty">No photo yet</div>
+    {% endif %}
+    <span class="chip chip-type">{{ listing.property_type }}</span>
+    {% if not listing.is_available %}<span class="chip chip-taken">Taken</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <p class="card-price">{{ listing.price_display }} <span>{{ listing.price_period }}</span></p>
+    <h3 class="card-title">{{ listing.title }}</h3>
+    <p class="card-location">{{ listing.location_display }}</p>
+    <p class="card-meta">
+      {{ listing.bedrooms }} bed &middot; {{ listing.bathrooms }} bath
+      {%- if listing.deposit_months %} &middot; {{ listing.deposit_months }} month deposit{% endif %}
+    </p>
+  </div>
+</a>
+{% endmacro %}

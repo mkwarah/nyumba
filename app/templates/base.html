@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14663f">
+  <title>{% block title %}Nyumba Direct — houses to rent in Malawi{% endblock %}</title>
+  <meta name="description" content="Rent directly from landlords across Malawi. No agents, no viewing fees, no middlemen.">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="26" height="26">
+        <path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5.5 10.5V20h13v-9.5" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Nyumba<strong>Direct</strong></span>
+    </a>
+    <nav class="site-nav">
+      {% if user %}
+        <a href="/dashboard">My houses</a>
+        <a class="btn btn-sm btn-primary" href="/dashboard/new">Post a house</a>
+        <form action="/logout" method="post" class="inline">
+          <button class="linkish" type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="/login">Log in</a>
+        <a class="btn btn-sm btn-primary" href="/register">Post a house</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% if messages %}
+<div class="wrap">
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}">{{ message }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Nyumba Direct</strong> — landlords and tenants, talking to each other.</p>
+    <p class="footer-links">
+      <a href="/">Browse houses</a>
+      <a href="/register">List your property</a>
+      <a href="/safety">Stay safe</a>
+    </p>
+    <p class="fineprint">
+      Nyumba Direct does not own, inspect or manage any property, and never takes
+      payment on a landlord's behalf. Always view a house in person before paying anything.
+    </p>
+  </div>
+</footer>
+</body>
+</html>

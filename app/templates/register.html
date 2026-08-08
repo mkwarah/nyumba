@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Create a landlord account — Nyumba Direct{% endblock %}
+
+{% block content %}
+<div class="wrap narrow">
+  <h1>Create a landlord account</h1>
+  <p class="lede">
+    Free to post, free forever. Your phone number is shown on your listings —
+    that is the whole point.
+  </p>
+
+  <form method="post" action="/register" class="stack">
+    <label class="field">
+      <span>Your full name</span>
+      <input name="name" value="{{ values.name or '' }}" required autocomplete="name">
+      {% if errors.name %}<em class="err">{{ errors.name }}</em>{% endif %}
+    </label>
+
+    <label class="field">
+      <span>Email</span>
+      <input type="email" name="email" value="{{ values.email or '' }}" required autocomplete="email">
+      {% if errors.email %}<em class="err">{{ errors.email }}</em>{% endif %}
+    </label>
+
+    <label class="field">
+      <span>Phone number</span>
+      <input name="phone" value="{{ values.phone or '' }}" required inputmode="tel"
+             placeholder="0991234567" autocomplete="tel">
+      {% if errors.phone %}<em class="err">{{ errors.phone }}</em>{% endif %}
+    </label>
+
+    <label class="field">
+      <span>WhatsApp number <em>(leave blank if it is the same)</em></span>
+      <input name="whatsapp" value="{{ values.whatsapp or '' }}" inputmode="tel" placeholder="0888123456">
+      {% if errors.whatsapp %}<em class="err">{{ errors.whatsapp }}</em>{% endif %}
+    </label>
+
+    <div class="row">
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required autocomplete="new-password">
+        {% if errors.password %}<em class="err">{{ errors.password }}</em>{% endif %}
+      </label>
+      <label class="field">
+        <span>Repeat password</span>
+        <input type="password" name="password2" required autocomplete="new-password">
+        {% if errors.password2 %}<em class="err">{{ errors.password2 }}</em>{% endif %}
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </div>
+  </form>
+
+  <p class="alt">Already have an account? <a href="/login">Log in</a>.</p>
+</div>
+{% endblock %}

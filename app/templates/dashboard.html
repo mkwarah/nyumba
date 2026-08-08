@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}My houses — Nyumba Direct{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="dash-head">
+    <div>
+      <h1>Hello, {{ user.name.split()[0] }}</h1>
+      <p class="lede">Tenants reach you on {{ display_phone(user.whatsapp) }}.</p>
+    </div>
+    <a class="btn btn-primary" href="/dashboard/new">Post another house</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong>{{ listings|length }}</strong><span>listings</span></div>
+    <div class="stat"><strong>{{ total_views }}</strong><span>views</span></div>
+    <div class="stat"><strong>{{ total_contacts }}</strong><span>times contacted</span></div>
+  </div>
+
+  {% if listings %}
+    <div class="dash-list">
+      {% for listing in listings %}
+        <div class="dash-item {% if not listing.is_available %}dash-item-off{% endif %}">
+          <div class="dash-thumb">
+            {% if listing.cover %}
+              <img src="{{ listing.cover.thumb_url }}" alt="" loading="lazy">
+            {% else %}
+              <span>No photo</span>
+            {% endif %}
+          </div>
+          <div class="dash-info">
+            <h3><a href="/listing/{{ listing.id }}">{{ listing.title }}</a></h3>
+            <p class="dash-sub">{{ listing.location_display }} &middot; {{ listing.price_display }} {{ listing.price_period }}</p>
+            <p class="dash-stats">
+              {{ listing.views }} views &middot; {{ listing.contacts }} contacts
+              {% if not listing.is_available %}<span class="chip chip-taken">Taken</span>{% endif %}
+            </p>
+          </div>
+          <div class="dash-actions">
+            <a class="btn btn-sm btn-ghost" href="/dashboard/{{ listing.id }}/edit">Edit</a>
+            <form method="post" action="/dashboard/{{ listing.id }}/status" class="inline">
+              <button class="btn btn-sm btn-ghost" type="submit">
+                {{ 'Mark available' if not listing.is_available else 'Mark taken' }}
+              </button>
+            </form>
+            <form method="post" action="/dashboard/{{ listing.id }}/delete" class="inline"
+                  onsubmit="return confirm('Delete this listing permanently?');">
+              <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <p><strong>You have not posted a house yet.</strong></p>
+      <p>It takes about two minutes. Photos help a lot.</p>
+      <a class="btn btn-primary" href="/dashboard/new">Post your first house</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
